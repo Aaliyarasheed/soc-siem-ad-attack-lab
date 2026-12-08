@@ -1,0 +1,34 @@
+{
+  "timestamp": "2026-11-18T14:23:04.119Z",
+  "rule": {
+    "id": "60103",
+    "description": "Windows audit success event"
+  },
+  "agent": {
+    "id": "001",
+    "name": "DC01",
+    "ip": "10.10.20.10"
+  },
+  "data": {
+    "win": {
+      "system": {
+        "providerName": "Microsoft-Windows-Security-Auditing",
+        "eventID": "4769",
+        "computer": "DC01.corp.local",
+        "channel": "Security"
+      },
+      "eventdata": {
+        "targetUserName": "j.doe@CORP.LOCAL",
+        "targetDomainName": "CORP.LOCAL",
+        "serviceName": "svc_sql_backup",
+        "serviceSid": "S-1-5-21-3891029481-1129485712-901283741-1109",
+        "ticketOptions": "0x40810000",
+        "ticketEncryptionType": "0x17",
+        "ipAddress": "::ffff:10.10.20.20",
+        "ipPort": "51842",
+        "status": "0x0",
+        "logonGuid": "{8A4E21C0-5F3B-4B9E-9A1D-20C4F8D19A02}"
+      }
+    }
+  }
+}
