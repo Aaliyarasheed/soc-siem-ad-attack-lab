@@ -1,0 +1,72 @@
+{
+  "dashboard": {
+    "id": "soc-ad-executive-incident-overview",
+    "title": "Executive SOC Dashboard — Active Directory Threat Detection",
+    "description": "High-level visibility into custom AD/Sysmon alerts (Rules 100101-100107), MITRE ATT&CK tactics, and compromised host telemetry.",
+    "indexPattern": "wazuh-alerts-*",
+    "timeRange": {
+      "from": "now-24h",
+      "to": "now"
+    },
+    "panels": [
+      {
+        "panelId": "1",
+        "title": "Critical & High Severity AD Alerts (Last 24h)",
+        "type": "metric",
+        "query": "rule.id:(100101 OR 100102 OR 100103 OR 100104 OR 100105 OR 100106 OR 100107) AND rule.level >= 10",
+        "thresholds": {
+          "green": 0,
+          "amber": 1,
+          "red": 3
+        }
+      },
+      {
+        "panelId": "2",
+        "title": "Alerts by MITRE ATT&CK Technique",
+        "type": "bar_horizontal",
+        "aggregationField": "rule.mitre.id",
+        "query": "rule.groups:active_directory OR rule.groups:sysmon"
+      },
+      {
+        "panelId": "3",
+        "title": "Attack Progression Timeline (15m Buckets)",
+        "type": "area_timeseries",
+        "splitBy": "rule.description",
+        "query": "rule.id:[100101 TO 100107]"
+      },
+      {
+        "panelId": "4",
+        "title": "Top Targeted Endpoints & Domain Controllers",
+        "type": "pie",
+        "aggregationField": "agent.name",
+        "query": "rule.id:[100101 TO 100107]"
+      },
+      {
+        "panelId": "5",
+        "title": "Kerberoasting RC4 (0x17) Service Ticket Requests",
+        "type": "data_table",
+        "columns": [
+          "@timestamp",
+          "data.win.eventdata.targetUserName",
+          "data.win.eventdata.serviceName",
+          "data.win.eventdata.ipAddress",
+          "data.win.eventdata.ticketEncryptionType"
+        ],
+        "query": "rule.id:100104"
+      },
+      {
+        "panelId": "6",
+        "title": "LSASS Credential Access Watchlist",
+        "type": "data_table",
+        "columns": [
+          "@timestamp",
+          "agent.name",
+          "data.win.eventdata.sourceImage",
+          "data.win.eventdata.targetImage",
+          "data.win.eventdata.grantedAccess"
+        ],
+        "query": "rule.id:100103"
+      }
+    ]
+  }
+}
