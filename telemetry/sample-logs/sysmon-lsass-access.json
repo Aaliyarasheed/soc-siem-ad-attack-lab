@@ -1,0 +1,33 @@
+{
+  "timestamp": "2026-11-18T14:24:19.771Z",
+  "rule": {
+    "id": "61612",
+    "description": "Sysmon - Event 10: Process accessed"
+  },
+  "agent": {
+    "id": "002",
+    "name": "WS01",
+    "ip": "10.10.20.20"
+  },
+  "data": {
+    "win": {
+      "system": {
+        "providerName": "Microsoft-Windows-Sysmon",
+        "eventID": "10",
+        "computer": "WS01.corp.local",
+        "channel": "Microsoft-Windows-Sysmon/Operational"
+      },
+      "eventdata": {
+        "utcTime": "2026-11-18 14:24:19.102",
+        "sourceProcessId": "7312",
+        "sourceImage": "C:\\Users\\Public\\procdump64.exe",
+        "targetProcessId": "684",
+        "targetImage": "C:\\Windows\\system32\\lsass.exe",
+        "grantedAccess": "0x1010",
+        "callTrace": "C:\\Windows\\SYSTEM32\\ntdll.dll+9d4e4|C:\\Windows\\System32\\KERNELBASE.dll+2c13e|C:\\Users\\Public\\procdump64.exe+18f20",
+        "sourceUser": "CORP\\j.doe",
+        "targetUser": "NT AUTHORITY\\SYSTEM"
+      }
+    }
+  }
+}
