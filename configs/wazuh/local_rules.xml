@@ -1,0 +1,96 @@
+<!-- Custom Wazuh Detection Rules for Active Directory & Sysmon SOC Lab -->
+<group name="local,sysmon,windows,active_directory,">
+
+  <!-- Rule 100101: Suspicious Encoded PowerShell Execution -->
+  <rule id="100101" level="10">
+    <if_sid>61603</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)powershell\.exe$|pwsh\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)\s-(e|ec|enc|encodedcommand)\s+[A-Za-z0-9+/=]{20,}</field>
+    <description>SOC-AD: Suspicious Base64-encoded PowerShell execution detected on $(win.system.computer)</description>
+    <mitre>
+      <id>T1059.001</id>
+      <id>T1027</id>
+    </mitre>
+    <group>execution,defense_evasion,powershell,</group>
+  </rule>
+
+  <!-- Rule 100102: PowerShell In-Memory Download Cradle -->
+  <rule id="100102" level="12">
+    <if_sid>61603</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)powershell\.exe$|pwsh\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(IEX|Invoke-Expression|DownloadString|Net\.WebClient|Invoke-RestMethod|FromBase64String)</field>
+    <description>SOC-AD: PowerShell in-memory download cradle or obfuscated payload execution on $(win.system.computer)</description>
+    <mitre>
+      <id>T1059.001</id>
+      <id>T1105</id>
+    </mitre>
+    <group>execution,command_and_control,powershell,</group>
+  </rule>
+
+  <!-- Rule 100103: LSASS Credential Dumping / Suspicious ProcessAccess -->
+  <rule id="100103" level="14">
+    <if_sid>61612</if_sid>
+    <field name="win.eventdata.targetImage" type="pcre2">(?i)\\lsass\.exe$</field>
+    <field name="win.eventdata.grantedAccess" type="pcre2">(?i)^(0x1010|0x1410|0x1438|0x143a|0x1fffff)$</field>
+    <description>SOC-AD: Potential LSASS memory credential dump from $(win.eventdata.sourceImage) on $(win.system.computer)</description>
+    <mitre>
+      <id>T1003.001</id>
+    </mitre>
+    <group>credential_access,lsass,</group>
+  </rule>
+
+  <!-- Rule 100104: Kerberoasting via RC4 (0x17) TGS Ticket Request -->
+  <rule id="100104" level="12">
+    <if_sid>60103</if_sid>
+    <field name="win.system.eventID">^4769$</field>
+    <field name="win.eventdata.ticketEncryptionType">^0x17$</field>
+    <field name="win.eventdata.serviceName" negate="yes" type="pcre2">^krbtgt$|\$$|^kadmin$</field>
+    <description>SOC-AD: Potential Kerberoasting detected — RC4 (0x17) TGS requested for SPN $(win.eventdata.serviceName) by $(win.eventdata.targetUserName)</description>
+    <mitre>
+      <id>T1558.003</id>
+    </mitre>
+    <group>credential_access,kerberoasting,</group>
+  </rule>
+
+  <!-- Rule 100105: Pass-the-Hash Indicator (NTLM Type 3 Logon without Kerberos) -->
+  <rule id="100105" level="11">
+    <if_sid>60106</if_sid>
+    <field name="win.system.eventID">^4624$</field>
+    <field name="win.eventdata.logonType">^3$|^9$</field>
+    <field name="win.eventdata.authenticationPackageName">^NTLM$</field>
+    <field name="win.eventdata.keyLength">^0$</field>
+    <field name="win.eventdata.targetUserName" negate="yes" type="pcre2">^ANONYMOUS LOGON$|\$$</field>
+    <description>SOC-AD: Suspicious Pass-the-Hash NTLM logon (Type $(win.eventdata.logonType)) for $(win.eventdata.targetUserName) from $(win.eventdata.ipAddress)</description>
+    <mitre>
+      <id>T1550.002</id>
+    </mitre>
+    <group>lateral_movement,pass_the_hash,</group>
+  </rule>
+
+  <!-- Rule 100106: Active Directory Domain Discovery / Enumeration -->
+  <rule id="100106" level="8">
+    <if_sid>61603</if_sid>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(nltest\s+/domain_trusts|net\s+group\s+"domain\s+admins"|dsquery\s+user|setspn\s+-[QT]|SharpHound|Invoke-BloodHound)</field>
+    <description>SOC-AD: Active Directory reconnaissance command executed on $(win.system.computer): $(win.eventdata.commandLine)</description>
+    <mitre>
+      <id>T1087.002</id>
+      <id>T1482</id>
+    </mitre>
+    <group>discovery,active_directory,</group>
+  </rule>
+
+  <!-- Rule 100107: High-Confidence Multi-Stage AD Intrusion Correlation -->
+  <rule id="100107" level="15" frequency="2" timeframe="300">
+    <if_matched_sid>100101</if_matched_sid>
+    <if_sid>100103,100104,100105</if_sid>
+    <same_source_ip />
+    <description>SOC-AD CRITICAL: Correlated multi-stage Active Directory intrusion chain detected (Encoded PowerShell followed by Credential Access / Lateral Movement)</description>
+    <mitre>
+      <id>T1059.001</id>
+      <id>T1558.003</id>
+      <id>T1003.001</id>
+    </mitre>
+    <group>incident_correlation,critical_alert,</group>
+  </rule>
+
+</group>
